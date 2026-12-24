@@ -91,7 +91,7 @@ export const SHARD_CONFIG: ShardConfig = {
     [AsteroidSize.SMALL]: 1, // small asteroids drop 1 shard
   },
   value: 10, // 10 points per shard collected
-  lifespanMs: 4000, // 4 second lifespan as per architecture
+  lifespanMs: 10000, // 4 second lifespan as per architecture
   magnetRadius: 160, // attraction radius as per architecture
   magnetForce: 200, // force applied toward player
   collectRadius: 20, // collection detection radius
