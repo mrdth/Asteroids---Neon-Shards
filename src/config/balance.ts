@@ -6,8 +6,8 @@ export interface PlayerConfig {
 }
 
 export const PLAYER_CONFIG: PlayerConfig = {
-  thrust: 220, // units/sec² - provides good acceleration without being overpowered
-  turnSpeed: 210, // degrees/sec - allows quick direction changes for asteroid dodging
+  thrust: 435,
+  turnSpeed: 280,
   friction: 0.98, // per frame - gradual momentum loss, maintains "space physics" feel
   maxSpeed: 600, // units/sec - prevents uncontrollable high-speed situations
 };
@@ -57,21 +57,21 @@ export const ASTEROID_SYSTEM_CONFIG = {
 };
 
 export interface WeaponConfig {
-  fireRateHz: number; // shots per second (4.0)
-  bulletSpeed: number; // pixels per second (520)
-  bulletDamage: number; // damage per shot (20)
-  bulletLifetimeMs: number; // bullet lifetime in milliseconds (3000)
-  maxActiveBullets: number; // maximum concurrent bullets (15)
-  muzzleOffset: number; // distance from ship center to muzzle (16)
+  fireRateHz: number; // shots per second
+  bulletSpeed: number; // pixels per second
+  bulletDamage: number; // damage per shot
+  bulletLifetimeMs: number; // bullet lifetime in milliseconds
+  maxActiveBullets: number; // maximum concurrent bullets
+  muzzleOffset: number; // distance from ship center to muzzle
 }
 
 export const WEAPON_CONFIG: WeaponConfig = {
-  fireRateHz: 4.0, // 4 shots per second as per GDD
-  bulletSpeed: 520, // units/sec for precise targeting
-  bulletDamage: 20, // base damage per shot
-  bulletLifetimeMs: 3000, // 3 second lifetime
-  maxActiveBullets: 15, // performance optimization
-  muzzleOffset: 16, // spawn bullets ahead of ship
+  fireRateHz: 6.5,
+  bulletSpeed: 725,
+  bulletDamage: 25,
+  bulletLifetimeMs: 1350,
+  maxActiveBullets: 42,
+  muzzleOffset: 22,
 };
 
 export interface ShardConfig {
@@ -91,7 +91,7 @@ export const SHARD_CONFIG: ShardConfig = {
     [AsteroidSize.SMALL]: 1, // small asteroids drop 1 shard
   },
   value: 10, // 10 points per shard collected
-  lifespanMs: 10000, // 4 second lifespan as per architecture
+  lifespanMs: 6000,
   magnetRadius: 160, // attraction radius as per architecture
   magnetForce: 200, // force applied toward player
   collectRadius: 20, // collection detection radius

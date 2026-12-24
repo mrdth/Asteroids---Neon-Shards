@@ -1,118 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Asteroid } from "../../src/gameobjects/Asteroid";
-import { ASTEROID_CONFIGS, AsteroidSize } from "../../src/config/balance";
+import { Asteroid } from "@/gameobjects/Asteroid";
+import { ASTEROID_CONFIGS, AsteroidSize } from "@/config/balance";
 
-// Mock Phaser
-vi.mock("phaser", () => ({
-  Physics: {
-    Arcade: {
-      Sprite: class MockSprite {
-        scene: any;
-        x = 0;
-        y = 0;
-        width = 64;
-        height = 64;
-        rotation = 0;
-        body: any;
+vi.mock("phaser", () => ({ Physics: Phaser.Physics }));
 
-        constructor(scene: any, x: number, y: number, texture: string) {
-          this.scene = scene;
-          this.x = x;
-          this.y = y;
-          this.body = {
-            velocity: { x: 0, y: 0 },
-            angularVelocity: 0,
-            setCircle: vi.fn(),
-            setBounce: vi.fn(),
-            setCollideWorldBounds: vi.fn(),
-            setVelocity: vi.fn((x: number, y: number) => {
-              this.velocity.x = x;
-              this.velocity.y = y;
-            }),
-            setAngularVelocity: vi.fn((av: number) => {
-              this.angularVelocity = av;
-            }),
-          };
-        }
-
-        setPosition(x: number, y: number) {
-          this.x = x;
-          this.y = y;
-          return this;
-        }
-
-        setScale(scale: number) {
-          return this;
-        }
-
-        setOrigin(x: number, y: number) {
-          return this;
-        }
-
-        setVisible(visible: boolean) {
-          return this;
-        }
-
-        setActive(active: boolean) {
-          return this;
-        }
-
-        destroy() {
-          // Mock destroy
-        }
-      },
-    },
-  },
-  GameObjects: {
-    Sprite: class MockGameObjectSprite {
-      x = 0;
-      y = 0;
-      rotation = 0;
-
-      constructor() {}
-
-      setOrigin() {
-        return this;
-      }
-
-      setScale() {
-        return this;
-      }
-
-      setVisible() {
-        return this;
-      }
-
-      destroy() {}
-    },
-  },
-}));
-
-// Mock the scene and its methods
 const mockScene = {
-  add: {
-    existing: vi.fn(),
-    sprite: vi.fn(() => new (vi.mocked(require("phaser")).GameObjects.Sprite)()),
-  },
-  physics: {
-    add: {
-      existing: vi.fn(),
-    },
-  },
-  cameras: {
-    main: {
-      width: 800,
-      height: 600,
-    },
-  },
-};
+  add: { existing: vi.fn() },
+  physics: { add: { existing: vi.fn() } },
+  cameras: { main: { width: 800, height: 600 } },
+} as unknown as Phaser.Scene;
 
 describe("Asteroid", () => {
   let asteroid: Asteroid;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    asteroid = new Asteroid(mockScene as any, 100, 100, AsteroidSize.LARGE);
+    asteroid = new Asteroid(mockScene, 100, 100, AsteroidSize.LARGE);
   });
 
   describe("initialization", () => {
@@ -128,7 +31,7 @@ describe("Asteroid", () => {
     });
 
     it("should have unique IDs for different asteroids", () => {
-      const asteroid2 = new Asteroid(mockScene as any, 200, 200, AsteroidSize.MEDIUM);
+      const asteroid2 = new Asteroid(mockScene, 200, 200, AsteroidSize.MEDIUM);
       expect(asteroid.getId()).not.toBe(asteroid2.getId());
     });
   });
@@ -166,7 +69,7 @@ describe("Asteroid", () => {
 
   describe("splitting behavior", () => {
     it("should split large asteroid into medium asteroids", () => {
-      const largeAsteroid = new Asteroid(mockScene as any, 100, 100, AsteroidSize.LARGE);
+      const largeAsteroid = new Asteroid(mockScene, 100, 100, AsteroidSize.LARGE);
       largeAsteroid.initialize(100, 100);
 
       const splitData = largeAsteroid.split();
@@ -178,7 +81,7 @@ describe("Asteroid", () => {
     });
 
     it("should split medium asteroid into small asteroids", () => {
-      const mediumAsteroid = new Asteroid(mockScene as any, 100, 100, AsteroidSize.MEDIUM);
+      const mediumAsteroid = new Asteroid(mockScene, 100, 100, AsteroidSize.MEDIUM);
       mediumAsteroid.initialize(100, 100);
 
       const splitData = mediumAsteroid.split();
@@ -190,7 +93,7 @@ describe("Asteroid", () => {
     });
 
     it("should not split small asteroids", () => {
-      const smallAsteroid = new Asteroid(mockScene as any, 100, 100, AsteroidSize.SMALL);
+      const smallAsteroid = new Asteroid(mockScene, 100, 100, AsteroidSize.SMALL);
       smallAsteroid.initialize(100, 100);
 
       const splitData = smallAsteroid.split();
@@ -281,9 +184,9 @@ describe("Asteroid", () => {
 
   describe("size configurations", () => {
     it("should have correct health values for each size", () => {
-      const large = new Asteroid(mockScene as any, 0, 0, AsteroidSize.LARGE);
-      const medium = new Asteroid(mockScene as any, 0, 0, AsteroidSize.MEDIUM);
-      const small = new Asteroid(mockScene as any, 0, 0, AsteroidSize.SMALL);
+      const large = new Asteroid(mockScene, 0, 0, AsteroidSize.LARGE);
+      const medium = new Asteroid(mockScene, 0, 0, AsteroidSize.MEDIUM);
+      const small = new Asteroid(mockScene, 0, 0, AsteroidSize.SMALL);
 
       expect(large.getMaxHealth()).toBe(100);
       expect(medium.getMaxHealth()).toBe(50);
@@ -294,7 +197,7 @@ describe("Asteroid", () => {
       const sizes = [AsteroidSize.LARGE, AsteroidSize.MEDIUM, AsteroidSize.SMALL];
 
       sizes.forEach((size) => {
-        const testAsteroid = new Asteroid(mockScene as any, 0, 0, size);
+        const testAsteroid = new Asteroid(mockScene, 0, 0, size);
         const config = ASTEROID_CONFIGS[size];
 
         expect(testAsteroid.getSize()).toBe(size);

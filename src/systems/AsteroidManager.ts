@@ -21,7 +21,7 @@ export class AsteroidManager extends Phaser.Events.EventEmitter {
     // Create physics group for asteroids
     this.physicsGroup = scene.physics.add.group({
       classType: Asteroid,
-      runChildUpdate: true,
+      runChildUpdate: false,
     });
 
     // Initialize object pools for each asteroid size
@@ -134,10 +134,10 @@ export class AsteroidManager extends Phaser.Events.EventEmitter {
     return newAsteroids;
   }
 
-  public update(time: number, delta: number): void {
+  public update(): void {
     // Update all active asteroids
     this.activeAsteroids.forEach((asteroid) => {
-      asteroid.update(time, delta);
+      asteroid.update();
     });
   }
 

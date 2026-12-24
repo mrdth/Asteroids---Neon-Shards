@@ -6,6 +6,7 @@ import {ScreenWrap} from "../utils/ScreenWrap";
 import {WeaponSystem} from "../systems/WeaponSystem";
 
 export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
+  declare body: Phaser.Physics.Arcade.Body | null;
   private config: PlayerConfig;
   private inputSystem: InputSystem;
   private gameBounds: Phaser.Geom.Rectangle;
@@ -13,6 +14,7 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
 
   // Physics state
   private angularVelocity = 0;
+  private dashing = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -20,13 +22,6 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     y: number,
     config: PlayerConfig
   ) {
-    // Create a simple triangle sprite for the ship
-    const graphics = scene.add.graphics();
-    graphics.fillStyle(0xffffff);
-    graphics.fillTriangle(16, 0, 0, 32, 32, 32);
-    graphics.generateTexture("ship", 32, 32);
-    graphics.destroy();
-
     super(scene, x, y, "ship");
 
     this.config = config;
@@ -45,7 +40,8 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
 
     // Set sprite properties
     this.setOrigin(0.5, 0.5);
-    this.setDisplaySize(32, 32);
+    this.setDisplaySize(48, 48);
+    body.setCircle(15, 13, 13);
 
     // Set initial rotation to point upward (Phaser default is 0 = right)
     this.setRotation(-Math.PI / 2);
@@ -57,21 +53,19 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     scene.events.on("update", this.update, this);
   }
 
-  public update(time: number, delta: number): void {
+  public update(_time: number, delta: number): void {
+    if (!this.active) return;
     // Convert delta from milliseconds to seconds for physics calculations
     const dt = delta / 1000;
 
     // Get input intent
     const intent = this.inputSystem.getIntent();
 
-    // Apply rotation
-    this.applyRotation(intent.turn, dt);
-
-    // Apply thrust
-    this.applyThrust(intent.thrust, dt);
-
-    // Apply friction
-    this.applyFriction(dt);
+    if (!this.dashing) {
+      this.applyRotation(intent.turn, dt);
+      this.applyThrust(intent.thrust, dt);
+      this.applyFriction(dt);
+    }
 
     // Handle screen wrapping
     ScreenWrap.wrap(this, this.gameBounds);
@@ -82,11 +76,24 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     }
 
     // Emit events for audio/VFX
-    if (intent.thrust > 0) {
+    if (intent.thrust > 0 && !this.dashing) {
       this.scene.events.emit("ship-thrust", {intensity: intent.thrust});
     }
+  }
 
-    // Remove the old ship-fire event as weapon system handles firing now
+  public beginDash(): void {
+    this.dashing = true;
+    this.angularVelocity = 0;
+    const speed = 865;
+    this.body!.setMaxVelocity(speed);
+    this.body!.setVelocity(Math.cos(this.rotation) * speed, Math.sin(this.rotation) * speed);
+  }
+
+  public endDash(): void {
+    if (!this.dashing) return;
+    this.dashing = false;
+    this.body!.setMaxVelocity(this.config.maxSpeed);
+    this.body!.velocity.limit(this.config.maxSpeed * 0.64);
   }
 
   private applyThrust(intensity: number, dt: number): void {
@@ -114,7 +121,7 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
   private applyRotation(turnInput: number, dt: number): void {
     if (turnInput === 0) {
       // Apply angular friction when not turning
-      this.angularVelocity *= 0.9;
+      this.angularVelocity *= Math.pow(0.72, dt * 60);
       if (Math.abs(this.angularVelocity) < 0.01) {
         this.angularVelocity = 0;
       }
@@ -221,11 +228,12 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
   /**
    * Clean up when ship is destroyed
    */
-  public destroy(): void {
+  public destroy(fromScene?: boolean): void {
+    if (!this.scene) return;
     this.scene.events.off("update", this.update, this);
     if (this.weaponSystem) {
       this.weaponSystem.destroy();
     }
-    super.destroy();
+    super.destroy(fromScene);
   }
 }

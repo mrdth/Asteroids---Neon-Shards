@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { Shard, ShardData } from "../../src/gameobjects/Shard";
+import { Shard } from "../../src/gameobjects/Shard";
 import { SHARD_CONFIG } from "../../src/config/balance";
 
 // Mock Phaser
@@ -110,7 +110,7 @@ describe("Shard", () => {
       expect(shard.y).toBe(100);
       expect(shard.visible).toBe(false);
       expect(shard.active).toBe(false);
-      expect(shard.tint).toBe(0x00ffff); // Cyan
+      expect(shard.tint).toBe(0xa2fff4); // Cyan
       expect(shard.scale).toBe(0.5);
     });
 
@@ -226,7 +226,7 @@ describe("Shard", () => {
       shard.update(dt, playerPosition, magnetRadius, magnetForce);
 
       expect(shard.isAttracting()).toBe(true);
-      expect(shard.tint).toBe(0xffff00); // Yellow when attracting
+      expect(shard.tint).toBe(0xffdda2); // Amber when attracting
     });
 
     it("should not attract when outside range", () => {
@@ -238,7 +238,7 @@ describe("Shard", () => {
       shard.update(dt, playerPosition, magnetRadius, magnetForce);
 
       expect(shard.isAttracting()).toBe(false);
-      expect(shard.tint).toBe(0x00ffff); // Cyan when not attracting
+      expect(shard.tint).toBe(0xa2fff4); // Cyan when not attracting
     });
 
     it("should apply velocity toward player when attracting", () => {
@@ -269,11 +269,11 @@ describe("Shard", () => {
 
       // First update: enter attraction range
       shard.update(dt, closePosition, magnetRadius, magnetForce);
-      expect(shard.tint).toBe(0xffff00); // Yellow
+      expect(shard.tint).toBe(0xffdda2); // Amber
 
       // Second update: leave attraction range
       shard.update(dt, farPosition, magnetRadius, magnetForce);
-      expect(shard.tint).toBe(0x00ffff); // Back to cyan
+      expect(shard.tint).toBe(0xa2fff4); // Back to cyan
     });
   });
 
@@ -315,7 +315,7 @@ describe("Shard", () => {
       expect(shard.isAttracting()).toBe(false);
       expect(shard.alpha).toBe(1);
       expect(shard.scale).toBe(0.5);
-      expect(shard.tint).toBe(0x00ffff);
+      expect(shard.tint).toBe(0xa2fff4);
       expect(shard.x).toBe(-100);
       expect(shard.y).toBe(-100);
     });

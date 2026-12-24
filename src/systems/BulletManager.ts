@@ -111,8 +111,8 @@ export class BulletManager {
       for (const asteroid of asteroids) {
         if (!asteroid.active) continue;
 
-        // Check collision between bullet and asteroid
-        if (Phaser.Geom.Intersects.RectangleToRectangle(bullet.getBounds(), asteroid.getBounds())) {
+        const radius = asteroid.displayWidth * 0.415 + 5;
+        if (Phaser.Math.Distance.Squared(bullet.x, bullet.y, asteroid.x, asteroid.y) <= radius * radius) {
           this.handleBulletAsteroidCollision(bullet, asteroid);
           break; // Bullet is destroyed, no need to check more asteroids
         }
@@ -146,9 +146,13 @@ export class BulletManager {
 
   public destroy(): void {
     this.clearAllBullets();
+    this.detach();
+    this.physicsGroup.destroy();
+  }
+
+  public detach(): void {
     this.scene.events.off("bullet-hit", this.onBulletHit, this);
     this.scene.events.off("bullet-expired", this.onBulletExpired, this);
-    this.physicsGroup.destroy();
   }
 
   private onBulletHit(event: { bullet: Bullet }): void {

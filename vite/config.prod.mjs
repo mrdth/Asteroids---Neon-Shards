@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const phasermsg = () => {
@@ -18,6 +19,7 @@ const phasermsg = () => {
 
 export default defineConfig({
   base: "./",
+  resolve: { alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) } },
   logLevel: "warning",
   build: {
     rollupOptions: {

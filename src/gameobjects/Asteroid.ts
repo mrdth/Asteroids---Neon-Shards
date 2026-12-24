@@ -1,3 +1,4 @@
+import * as Phaser from "phaser";
 import {ASTEROID_CONFIGS, AsteroidConfig, AsteroidSize,} from "../config/balance";
 import {ScreenWrap} from "../utils/ScreenWrap";
 import {MathUtils} from "../utils/MathUtils";
@@ -13,6 +14,7 @@ export interface AsteroidData {
 }
 
 export class Asteroid extends Phaser.Physics.Arcade.Sprite {
+  declare body: Phaser.Physics.Arcade.Body | null;
   private config: AsteroidConfig;
   private currentHealth: number;
   private maxHealth: number;
@@ -52,10 +54,10 @@ export class Asteroid extends Phaser.Physics.Arcade.Sprite {
   }
 
   private setupPhysicsBody(): void {
-    if (this.body && this.body instanceof Phaser.Physics.Arcade.Body) {
+    if (this.body) {
       // Use circle collision for more accurate asteroid physics
-      const radius = ((this.width * this.config.scale) / 2) * 0.9; // Slightly smaller for better gameplay
-      this.body.setCircle(radius);
+      const radius = (this.width / 2) * 0.83; // Slightly smaller for better gameplay
+      this.body.setCircle(radius, this.width / 2 - radius, this.height / 2 - radius);
 
       // Ensure the body doesn't get pushed around by other objects
       this.body.setBounce(1);
@@ -179,7 +181,7 @@ export class Asteroid extends Phaser.Physics.Arcade.Sprite {
         y: currentVel.y * inheritanceFactor,
       };
 
-      const randomSpeed = parentSpeed * randomFactor * MathUtils.randomFloat(0.5, 1.5);
+      const randomSpeed = Math.max(parentSpeed, this.config.speed) * randomFactor * MathUtils.randomFloat(0.5, 1.5);
       const randomVel = {
         x: Math.cos(angle) * randomSpeed,
         y: Math.sin(angle) * randomSpeed,
@@ -242,10 +244,6 @@ export class Asteroid extends Phaser.Physics.Arcade.Sprite {
       this.body.setVelocity(0, 0);
       this.body.setAngularVelocity(0);
     }
-  }
-
-  public destroy(): void {
-    super.destroy();
   }
 
   public getData(): AsteroidData {

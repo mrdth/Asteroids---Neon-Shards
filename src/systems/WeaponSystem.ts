@@ -12,6 +12,7 @@ export class WeaponSystem {
   private lastFireTime: number;
   private fireInterval: number;
   private inputSystem: InputSystem;
+  private twin = false;
 
   constructor(scene: Phaser.Scene, bulletManager: BulletManager, config: WeaponConfig) {
     this.scene = scene;
@@ -27,7 +28,7 @@ export class WeaponSystem {
     scene.events.on("bullet-fired", this.onBulletFired, this);
   }
 
-  public update(dt: number, shipPosition: { x: number; y: number }, shipRotation: number): void {
+  public update(_dt: number, shipPosition: { x: number; y: number }, shipRotation: number): void {
     // Get input intent
     const intent = this.inputSystem.getIntent();
 
@@ -38,7 +39,7 @@ export class WeaponSystem {
   }
 
   public updateWithInput(
-    dt: number,
+    _dt: number,
     shipPosition: { x: number; y: number },
     shipRotation: number,
     intent: IntentInput
@@ -61,26 +62,28 @@ export class WeaponSystem {
     // Calculate muzzle position
     const muzzlePos = this.calculateMuzzlePosition(shipX, shipY, shipAngle);
 
-    // Fire bullet
-    const bullet = this.bulletManager.fireBullet(muzzlePos.x, muzzlePos.y, shipAngle, this.config);
-
+    const spread = 0.047;
+    const offset = 6;
+    const wingX = Math.sin(shipAngle) * offset;
+    const wingY = -Math.cos(shipAngle) * offset;
+    const bullet = this.twin
+      ? this.spawnBolt(muzzlePos.x + wingX, muzzlePos.y + wingY, shipAngle - spread)
+      : this.spawnBolt(muzzlePos.x, muzzlePos.y, shipAngle);
     if (bullet) {
-      // Update last fire time
       this.lastFireTime = Timer.now();
-
-      // Emit weapon fired event
-      this.scene.events.emit("weapon-fired", {
-        position: muzzlePos,
-        angle: shipAngle,
-        bullet,
-      });
+      if (this.twin) {
+        this.spawnBolt(muzzlePos.x - wingX, muzzlePos.y - wingY, shipAngle + spread);
+      }
     }
 
     return bullet;
   }
 
   public forceFireAt(x: number, y: number, angle: number): Bullet | null {
-    // Force fire without rate limiting (for special cases like power-ups)
+    return this.spawnBolt(x, y, angle);
+  }
+
+  private spawnBolt(x: number, y: number, angle: number): Bullet | null {
     const bullet = this.bulletManager.fireBullet(x, y, angle, this.config);
 
     if (bullet) {
@@ -111,6 +114,10 @@ export class WeaponSystem {
     return this.bulletManager;
   }
 
+  public setTwin(twin: boolean): void {
+    this.twin = twin;
+  }
+
   public updateConfig(newConfig: Partial<WeaponConfig>): void {
     this.config = { ...this.config, ...newConfig };
     this.fireInterval = 1000 / this.config.fireRateHz;
@@ -136,11 +143,7 @@ export class WeaponSystem {
     return Timer.hasElapsed(this.lastFireTime, this.fireInterval);
   }
 
-  private onBulletFired(event: {
-    bullet: Bullet;
-    position: { x: number; y: number };
-    angle: number;
-  }): void {
+  private onBulletFired(): void {
     // Play laser sound effect
     this.scene.sound.play("laser-shot", {
       volume: 0.3, // Keep it reasonable

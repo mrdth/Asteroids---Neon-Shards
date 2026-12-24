@@ -27,12 +27,11 @@ export class Bullet extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    // Configure physics body - adjust size based on actual sprite (48x48 but scale it down)
+    // Match the bright core of the bolt.
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCollideWorldBounds(false);
-    // Scale down the bullet and set physics body to match
-    this.setScale(0.25); // Scale 48x48 down to 12x12
-    body.setSize(12, 12);
+    this.setScale(0.63);
+    body.setSize(25, 9);
 
     // Set sprite properties
     this.setOrigin(0.5, 0.5);

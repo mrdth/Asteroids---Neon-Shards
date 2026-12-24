@@ -17,7 +17,6 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
   private isActive = false;
   private shardId = 0;
   private isBeingAttracted = false;
-  private attractionTarget: { x: number; y: number } | null = null;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, "shard-neon");
@@ -41,7 +40,7 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
     this.setActive(false);
 
     // Add a subtle glow effect (will be enhanced with postFX later)
-    this.setTint(0x00ffff); // Neon cyan color
+    this.setTint(0xa2fff4); // Neon cyan color
   }
 
   public spawn(x: number, y: number, config: ShardConfig, id = 0): void {
@@ -51,7 +50,6 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
     this.initialLifetime = config.lifespanMs;
     this.isActive = true;
     this.isBeingAttracted = false;
-    this.attractionTarget = null;
 
     // Set position
     this.setPosition(x, y);
@@ -101,7 +99,7 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
 
     // Handle magnetic attraction to player
     if (playerPosition && magnetRadius && magnetForce) {
-      this.handleMagneticAttraction(playerPosition, magnetRadius, magnetForce, dt);
+      this.handleMagneticAttraction(playerPosition, magnetRadius, magnetForce);
     }
 
     // Add subtle rotation animation
@@ -123,21 +121,18 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
   private handleMagneticAttraction(
     playerPosition: { x: number; y: number },
     magnetRadius: number,
-    magnetForce: number,
-    dt: number
+    magnetForce: number
   ): void {
-    this._dt = dt;
     const distance = MathUtils.distance(this.x, this.y, playerPosition.x, playerPosition.y);
 
     if (distance <= magnetRadius) {
       this.isBeingAttracted = true;
-      this.attractionTarget = playerPosition;
 
       // Calculate attraction force vector
       const forceVector = MathUtils.normalize(playerPosition.x - this.x, playerPosition.y - this.y);
 
       // Apply force proportional to distance (closer = stronger attraction)
-      const forceMultiplier = 1 - distance / magnetRadius;
+      const forceMultiplier = 1 - 0.74 * distance / magnetRadius;
       const scaledForce = magnetForce * forceMultiplier;
 
       const body = this.body as Phaser.Physics.Arcade.Body;
@@ -158,14 +153,13 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
       );
 
       // Change tint to indicate attraction
-      this.setTint(0xffff00); // Yellow when being attracted
+      this.setTint(0xffdda2); // Yellow when being attracted
     } else {
       if (this.isBeingAttracted) {
         this.isBeingAttracted = false;
-        this.attractionTarget = null;
 
         // Reset tint
-        this.setTint(0x00ffff); // Back to cyan
+        this.setTint(0xa2fff4); // Back to cyan
       }
     }
   }
@@ -209,7 +203,6 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
     this.setVisible(false);
     this.setActive(false);
     this.isBeingAttracted = false;
-    this.attractionTarget = null;
 
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(0, 0);
@@ -217,7 +210,7 @@ export class Shard extends Phaser.Physics.Arcade.Sprite {
     // Reset properties
     this.setAlpha(1);
     this.setScale(0.5);
-    this.setTint(0x00ffff);
+    this.setTint(0xa2fff4);
 
     // Move off-screen to prevent collisions
     this.setPosition(-100, -100);

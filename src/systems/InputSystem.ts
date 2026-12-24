@@ -1,3 +1,5 @@
+import * as Phaser from "phaser";
+
 export interface IntentInput {
   thrust: number; // 0-1 intensity
   turn: number; // -1 to 1 (left/right)
@@ -7,6 +9,7 @@ export interface IntentInput {
 export class InputSystem {
   private keyboard: Phaser.Input.Keyboard.KeyboardPlugin;
   private gamepad?: Phaser.Input.Gamepad.Gamepad;
+  private gamepadFireDown = false;
 
   // Keyboard mappings
   private keys: {
@@ -41,9 +44,8 @@ export class InputSystem {
     };
 
     // Try to get gamepad if available
-    if (scene.input.gamepad) {
-      this.gamepad = scene.input.gamepad.pad1;
-    }
+    this.updateGamepad(scene);
+    scene.input.gamepad?.once("connected", () => this.updateGamepad(scene));
   }
 
   /**
@@ -132,11 +134,10 @@ export class InputSystem {
   public isFireJustPressed(): boolean {
     const fireJustPressed = this.keys.fire.some((key) => Phaser.Input.Keyboard.JustDown(key));
 
-    if (this.gamepad && this.gamepad.connected) {
-      return fireJustPressed || Phaser.Input.Gamepad.JustDown(this.gamepad, 5); // R1 button
-    }
-
-    return fireJustPressed;
+    const gamepadFire = !!(this.gamepad?.connected && this.gamepad.R1);
+    const justPressed = gamepadFire && !this.gamepadFireDown;
+    this.gamepadFireDown = gamepadFire;
+    return fireJustPressed || justPressed;
   }
 
   /**

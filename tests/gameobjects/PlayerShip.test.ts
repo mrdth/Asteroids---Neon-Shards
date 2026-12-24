@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { PLAYER_CONFIG } from "../../src/config/balance";
 
 // Test just the configuration and constants without full Phaser integration
@@ -6,9 +6,9 @@ import { PLAYER_CONFIG } from "../../src/config/balance";
 
 describe("PlayerShip Configuration", () => {
   describe("Physics Constants", () => {
-    it("should use correct GDD values from config", () => {
-      expect(PLAYER_CONFIG.thrust).toBe(220);
-      expect(PLAYER_CONFIG.turnSpeed).toBe(210);
+    it("uses responsive Rift Run steering and preserves momentum", () => {
+      expect(PLAYER_CONFIG.thrust).toBe(435);
+      expect(PLAYER_CONFIG.turnSpeed).toBe(280);
       expect(PLAYER_CONFIG.friction).toBe(0.98);
       expect(PLAYER_CONFIG.maxSpeed).toBe(600);
     });

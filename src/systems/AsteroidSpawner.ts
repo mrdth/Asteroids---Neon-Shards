@@ -58,7 +58,7 @@ export class AsteroidSpawner {
     return spawnedAsteroids;
   }
 
-  public spawnSplits(parentData: AsteroidData, splitData: AsteroidData[]): Asteroid[] {
+  public spawnSplits(_parentData: AsteroidData, splitData: AsteroidData[]): Asteroid[] {
     // Add small random offset to split positions to prevent overlap
     const spawnOffset = 20;
     const spawnedAsteroids: Asteroid[] = [];

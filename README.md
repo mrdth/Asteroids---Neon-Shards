@@ -1,41 +1,17 @@
 # 🚀 Asteroids: Neon Shards
 
-> A vaporwave-inspired roguelite reimagining of the classic Asteroids arcade game
+**Rift Run** is the arcade survival mode for Asteroids: Neon Shards. Clear asteroid sectors, scoop up their shards and fit a new module between waves. Each completed run can set a local high score.
 
-**Asteroids: Neon Shards** transforms the timeless space shooter into a modern roguelite experience. Blast through neon asteroids in stylized vaporwave aesthetic while collecting "Neon Shards" - a persistent currency that unlocks ship upgrades and abilities across runs.
-
-## 🎮 Game Overview
-
-**Genre:** Arcade Roguelite
-**Platform:** Web (Desktop & Mobile browsers)
-**Engine:** Phaser 3.70+ with TypeScript 5.0+
-**Status:** In Development
-
-### Core Game Loop
-
-1. **Enter** asteroid field in your neon-powered ship
-2. **Destroy** asteroids with precision laser weapons
-3. **Collect** Neon Shards dropped from destroyed asteroids
-4. **Survive** increasingly chaotic waves
-5. **Death** leads to upgrade opportunities
-6. **Upgrade** your ship with persistent Neon Shards
-7. **Restart** stronger for deeper runs
-
-### Key Features
-
-- 🎯 **Classic Asteroids Mechanics** - Momentum-based ship movement, asteroid splitting, screen wrapping
-- 💎 **Neon Shard Currency** - Collectible currency that persists between runs
-- 🔫 **Precision Weapon System** - Rate-limited laser weapons with satisfying feedback
-- 🌊 **Infinite Wave Progression** - Difficulty scales infinitely with smarter asteroid AI
-- 🛸 **Roguelite Upgrades** - Persistent ship improvements for weapons, shields, and mobility
-- 🎨 **Vaporwave Aesthetic** - Distinctive neon visual style with synthwave audio
-- ⚡ **Performance Optimized** - 60 FPS target with object pooling and efficient collision detection
+- **Phase dash** turns your ship into a battering ram for a split second. Time it to break through rocks or cross a rift beam.
+- **Shard streaks** multiply points from pickups and destroyed rocks. Every 12 shards collected outside Overdrive trigger a burst of faster, stronger fire.
+- **Module drafts** let you install twin bolts, a stronger salvage magnet, a faster dash or hotter shots. Repair foam restores hull.
+- **Rift beams and volatile cores** change how you navigate later sectors. Leave the marked lane before it fires and break gold-ringed rocks to damage nearby debris.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) (v16+ recommended)
+- [Node.js](https://nodejs.org) (v20.19+ recommended)
 - Modern web browser with ES6+ support
 
 ### Installation & Development
@@ -49,7 +25,7 @@ cd "Asteroids - Neon Shards"
 npm install
 
 # Start development server
-npm run dev
+npm run dev-nolog
 ```
 
 The game will be available at `http://localhost:8080`
@@ -58,30 +34,27 @@ The game will be available at `http://localhost:8080`
 
 ```bash
 # Create optimized build
-npm run build
+npm run build-nolog
 
 # The built game will be in the `dist` folder
 ```
 
 ## 🎮 How to Play
 
-### Controls
+| Input | Action |
+| --- | --- |
+| W or ↑ | Thrust |
+| A/D or ←/→ | Turn |
+| Space, S or ↓ | Fire |
+| Shift | Phase dash |
+| 1–3 or click a card | Equip a module |
+| P or Esc | Pause or resume |
+| M | Toggle sound |
+| Enter | Launch or retry |
 
-| Input             | Action                         |
-| ----------------- | ------------------------------ |
-| **W** / **↑**     | Thrust forward                 |
-| **A** / **←**     | Turn left                      |
-| **D** / **→**     | Turn right                     |
-| **Space** / **S** | Fire weapon                    |
-| **F**             | Debug: Damage nearest asteroid |
+Salvage as many shards as you can before they fade. Clearing the last rock gives you a brief cleanup window before the next module draft. Your streak resets when you take a hit or go 2.9 seconds without a pickup.
 
-### Gameplay Tips
-
-- 🎯 **Lead your shots** - Asteroids move unpredictably, aim where they're going
-- 💎 **Collect quickly** - Neon Shards expire after 4 seconds
-- 🧲 **Use magnetism** - Get within 160 pixels for automatic shard attraction
-- ⚡ **Manage fire rate** - Weapon is capped at 4 shots per second
-- 🌊 **Survive waves** - Each wave brings more asteroids with increased health
+See [Rift Run gameplay](docs/design/rift-run.md) for scoring, hazards and upgrade rules.
 
 ## 🏗️ Project Structure
 
@@ -120,13 +93,6 @@ src/
 4. **Lean Scope, High Polish** - Focused feature set with exceptional execution
 5. **Performance Excellence** - Smooth 60 FPS gameplay on all target platforms
 
-### Balance Philosophy
-
-- **Fire Rate Limiting** (4 shots/sec) prevents weapon spam while maintaining responsiveness
-- **Magnetic Shard Collection** (160px radius) creates risk/reward positioning decisions
-- **Progressive Scaling** (+20% HP, +5% speed per wave) ensures long-term challenge
-- **Persistent Progression** drives "just one more run" engagement
-
 ## 🔧 Technical Details
 
 ### Technology Stack
@@ -152,45 +118,13 @@ src/
 - **Event-Driven Communication** - Loose coupling between systems via Phaser events
 - **Data-Driven Balance** - All game parameters externalized to config files
 
-## 🧪 Development Status
-
-### ✅ Completed Features
-
-- **Player Ship Controls** - Momentum-based movement with screen wrapping
-- **Asteroid System** - Spawning, physics, damage states, and splitting mechanics
-- **Weapon System** - Rate-limited laser firing with bullet physics
-- **Collision Detection** - Ship-asteroid and bullet-asteroid interactions
-- **Wave Progression** - Infinite scaling difficulty with proper pacing
-- **Life System** - Player lives with invulnerability frames and game over
-
-### 🚧 In Development
-
-- **Neon Shards Collection** - Drop system with magnetic attraction (CGE-004)
-- **Score & HUD System** - Real-time score tracking and display
-- **Visual Effects** - Particle systems for explosions and impacts
-- **Audio Integration** - Sound effects and background music
-
-### 📋 Planned Features
-
-- **Meta-Progression Hub** - Upgrade tree for persistent ship improvements
-- **Vaporwave Visual Polish** - Enhanced neon aesthetics and post-processing
-- **Special Asteroid Types** - Glowing (boosts) and Corrupted (risk/reward) variants
-- **Mobile Optimization** - Touch controls and responsive UI
-- **Performance Optimization** - Advanced rendering and memory optimizations
-
 ## 🧪 Testing
 
 ### Running Tests
 
 ```bash
-# Run unit tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Generate coverage report
-npm run test:coverage
+npm run test:run
+npm exec -- tsc --noEmit
 ```
 
 ### Test Coverage Goals
@@ -206,11 +140,9 @@ npm run test:coverage
 | -------------------- | ---------------------------------- |
 | `npm run dev`        | Development server with hot reload |
 | `npm run build`      | Production build with optimization |
-| `npm run preview`    | Preview production build locally   |
 | `npm run lint`       | ESLint code quality checking       |
 | `npm run lint:fix`   | Auto-fix linting issues            |
 | `npm test`           | Run unit test suite                |
-| `npm run type-check` | TypeScript type validation         |
 
 ## 🎯 Project Goals
 

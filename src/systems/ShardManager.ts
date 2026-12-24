@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { Shard, ShardData } from "../gameobjects/Shard";
+import { Shard } from "../gameobjects/Shard";
 import { ObjectPool } from "../utils/ObjectPool";
 import { ShardConfig, AsteroidSize } from "../config/balance";
 
@@ -151,12 +151,10 @@ export class ShardManager extends Phaser.Events.EventEmitter {
     position: { x: number; y: number };
   }): void {
     this.returnShard(event.shard);
-    console.log(`Shard collected! Value: ${event.value}`);
   }
 
   private onShardExpired(event: { shard: Shard; position: { x: number; y: number } }): void {
     this.returnShard(event.shard);
-    console.log("Shard expired and disappeared");
   }
 
   public getActiveCount(): number {
@@ -205,6 +203,10 @@ export class ShardManager extends Phaser.Events.EventEmitter {
 
     // Remove all event listeners
     this.removeAllListeners();
+    this.detach();
+  }
+
+  public detach(): void {
     this.scene.events.off("shard-collected", this.onShardCollectedHandler);
     this.scene.events.off("shard-expired", this.onShardExpiredHandler);
   }
